@@ -1,5 +1,6 @@
 import { limited } from "@/lib/rateLimit";
 import { saveLead, crossOrigin, clientIp, type Lead, type LeadSource } from "@/lib/leads";
+import { sendLeadNotificationEmail } from "@/lib/email";
 import { EMAIL, PHONE } from "@/lib/validateLead";
 
 const MAX_BODY = 10_000;
@@ -55,5 +56,9 @@ export async function POST(req: Request) {
   if (!(await saveLead(lead))) {
     return Response.json({ error: "We couldn't send that right now. Please email contact@zamnexus.com." }, { status: 502 });
   }
-  return Response.json({ ok: true });
+  const emailResult = await sendLeadNotificationEmail(lead);
+  if (!emailResult.ok) {
+    console.error("[lead] notification email failed:", emailResult.error);
+  }
+  return Response.json({ ok: true, emailSent: emailResult.ok });
 }

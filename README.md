@@ -34,6 +34,22 @@ Checks before every push: `npm run lint` and `npm run build`, both with no error
 
 Set the same variables in Vercel under Project → Settings → Environment Variables.
 
+## Contact form email notifications
+
+Lead notifications use the Resend HTTP API; no email SDK or additional dependency is required. Set
+`RESEND_API_KEY` and `LEADS_NOTIFICATION_EMAIL` in `.env.local` for local testing. `LEADS_FROM_EMAIL` is optional;
+without it, mail is sent from Resend's `onboarding@resend.dev` test sender. Until you verify a sending domain in
+Resend, that test sender can deliver only to the email address that owns the Resend account. For production, verify
+your domain and set `LEADS_FROM_EMAIL` to an address on that domain.
+
+Notifications are sent after a lead has been stored. If email delivery fails or is not configured, the submission
+still succeeds and the server logs the delivery failure. Keep `LEAD_WEBHOOK_URL` configured separately if you use
+the existing webhook delivery.
+
+For self-hosted SMTP instead, Nodemailer is a documented alternative but is not currently implemented. It would
+require `nodemailer` and `@types/nodemailer`, plus the route's Node.js runtime; the provider implementation can be
+swapped in `lib/email.ts`.
+
 ## Where things live
 
 | Path | What it is |
@@ -43,7 +59,7 @@ Set the same variables in Vercel under Project → Settings → Environment Vari
 | `lib/catalog.ts` | Product and service copy shared by Home, Products and Services |
 | `lib/siteFacts.ts` | Client figures, client names, founding year, company number. Each shows on the site only when `confirmed: true` |
 | `lib/seo.ts` | `pageMetadata()` for titles, descriptions, canonicals and social tags |
-| `lib/leads.ts`, `app/api/lead` | Lead delivery for the forms |
+| `lib/leads.ts`, `lib/email.ts`, `app/api/lead` | Lead storage and email notifications for forms |
 | `app/admin/`, `app/api/admin/`, `lib/cms/`, `lib/auth/` | Admin panel and Insights CMS. Full guide in `docs/cms/README.md` |
 | `docs/audit/` | The 2026 site audit, new structure, content plan and client report |
 
